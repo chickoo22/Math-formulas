@@ -12,7 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -26,8 +26,8 @@ fun ToolsScreen(
     onToggleBookmark: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var selectedTool by remember { mutableIntStateOf(0) }
-    val tools = listOf("Unit converter", "Roots & tables")
+    var selectedTool by rememberSaveable { mutableIntStateOf(0) }
+    val tools = listOf("Unit converter", "Roots & tables", "Constants")
 
     Column(modifier = modifier.fillMaxSize()) {
         SingleChoiceSegmentedButtonRow(
@@ -51,8 +51,9 @@ fun ToolsScreen(
         }
 
         when (selectedTool) {
-            0 -> UnitConverterScreen()
-            else -> RootsSectionScreen(formulasWithBookmarks, onToggleBookmark)
+            0 -> UnitConverterScreen(modifier = Modifier.weight(1f))
+            1 -> RootsSectionScreen(formulasWithBookmarks, onToggleBookmark, modifier = Modifier.weight(1f))
+            else -> ConstantsScreen(modifier = Modifier.weight(1f))
         }
     }
 }

@@ -2,10 +2,12 @@ package com.example.data.model
 
 enum class Subject(val title: String, val iconBadge: String) {
     MATH("Mathematics", "📐"),
-    PHYSICS("Class 12 Physics", "⚡")
+    // Updated PHYSICS title from "Class 12 Physics" to "Physics" per user request ("For Physics no need to show class 12")
+    PHYSICS("Physics", "⚡"),
+    CHEMISTRY("Chemistry", "🧪")
 }
 
-enum class MathCategory(val title: String) {
+enum class TopicTag(val title: String) {
     ALL("All"),
     // Mathematics
     ROOTS_POWERS("Roots & Powers"),
@@ -22,7 +24,12 @@ enum class MathCategory(val title: String) {
     CURRENT_ELECTRICITY("Current Electricity"),
     MAGNETISM_EMI("Magnetism & EMI"),
     OPTICS("Optics (Ray & Wave)"),
-    MODERN_PHYSICS("Modern Physics & Devices")
+    MODERN_PHYSICS("Modern Physics & Devices"),
+
+    // Chemistry
+    PHYSICAL_CHEMISTRY("Physical Chemistry"),
+    INORGANIC_CHEMISTRY("Inorganic Chemistry"),
+    ORGANIC_CHEMISTRY("Organic Chemistry")
 }
 
 enum class EducationLevel(val label: String, val shortBadge: String) {
@@ -37,7 +44,7 @@ data class Formula(
     val title: String,
     val formulaDisplay: String,
     val description: String,
-    val category: MathCategory,
+    val category: TopicTag,
     val subcategory: String,
     val variables: List<String> = emptyList(),
     val example: String? = null,
@@ -45,5 +52,8 @@ data class Formula(
     val isHighYield: Boolean = true,
     val searchTags: List<String> = emptyList(),
     val educationLevel: EducationLevel = EducationLevel.CLASS_12,
-    val subject: Subject = Subject.MATH
+    val subject: Subject = Subject.MATH,
+    val chapterNumber: Int = 0,
+    val chapterName: String = "",
+    val boardTag: String = "NCERT / State Board"
 )

@@ -91,11 +91,11 @@ class ExampleUnitTest {
 
     // Verify all 5 core modules are represented
     val categories = physicsFormulas.map { it.category }.toSet()
-    assertTrue("Electrostatics covered", categories.contains(com.example.data.model.MathCategory.ELECTROSTATICS))
-    assertTrue("Current Electricity covered", categories.contains(com.example.data.model.MathCategory.CURRENT_ELECTRICITY))
-    assertTrue("Magnetism & EMI covered", categories.contains(com.example.data.model.MathCategory.MAGNETISM_EMI))
-    assertTrue("Optics covered", categories.contains(com.example.data.model.MathCategory.OPTICS))
-    assertTrue("Modern Physics covered", categories.contains(com.example.data.model.MathCategory.MODERN_PHYSICS))
+    assertTrue("Electrostatics covered", categories.contains(com.example.data.model.TopicTag.ELECTROSTATICS))
+    assertTrue("Current Electricity covered", categories.contains(com.example.data.model.TopicTag.CURRENT_ELECTRICITY))
+    assertTrue("Magnetism & EMI covered", categories.contains(com.example.data.model.TopicTag.MAGNETISM_EMI))
+    assertTrue("Optics covered", categories.contains(com.example.data.model.TopicTag.OPTICS))
+    assertTrue("Modern Physics covered", categories.contains(com.example.data.model.TopicTag.MODERN_PHYSICS))
 
     // Verify key physics formulas
     assertTrue(physicsFormulas.any { it.id == "phy12_coulomb" })
@@ -112,7 +112,158 @@ class ExampleUnitTest {
   fun testUniqueFormulaIds() {
     val allFormulas = com.example.data.repository.MathDataProvider.FORMULAS
     val ids = allFormulas.map { it.id }
-    assertEquals("All formula IDs must be unique", ids.size, ids.toSet().size)
+    val duplicates = ids.groupBy { it }.filter { it.value.size > 1 }.keys
+    assertTrue("Duplicate formula IDs found: $duplicates", duplicates.isEmpty())
+  }
+
+  @Test
+  fun testRightTriangle_twoLegs() {
+    val result = EquationSolvers.solveRightTriangle(3.0, 4.0, null)
+    assertTrue(result.finalAnswer.contains("5"))
+  }
+
+  @Test
+  fun testRightTriangle_legAndHypotenuse() {
+    val result = EquationSolvers.solveRightTriangle(3.0, null, 5.0)
+    assertTrue(result.finalAnswer.contains("4"))
+  }
+
+  @Test
+  fun testRightTriangle_invalidHypotenuse() {
+    val result = EquationSolvers.solveRightTriangle(5.0, null, 3.0)
+    assertTrue(result.finalAnswer.contains("Error"))
+  }
+
+  @Test
+  fun testArithmeticProgression() {
+    val result = EquationSolvers.solveArithmeticProgression(2.0, 3.0, 5)
+    assertTrue(result.finalAnswer.contains("14"))
+    assertTrue(result.finalAnswer.contains("40"))
+  }
+
+  @Test
+  fun testArithmeticProgression_invalidN() {
+    val result = EquationSolvers.solveArithmeticProgression(1.0, 1.0, 0)
+    assertTrue(result.finalAnswer.contains("Error"))
+  }
+
+  @Test
+  fun testCoordinateDistance() {
+    val result = EquationSolvers.solveCoordinateDistance(0.0, 0.0, 3.0, 4.0)
+    assertTrue(result.finalAnswer.contains("5"))
+    assertTrue(result.finalAnswer.contains("1.5"))
+    assertTrue(result.finalAnswer.contains("2"))
+  }
+
+  @Test
+  fun testRadicalSimplifier_largeNumber() {
+    val result = EquationSolvers.simplifyRadical(2_000_000_000L, 2)
+    assertTrue(result.finalAnswer.contains("Too large"))
+  }
+
+  @Test
+  fun testRadicalSimplifier_negativeInput() {
+    val result = EquationSolvers.simplifyRadical(-5, 2)
+    assertEquals("Undefined", result.finalAnswer)
+  }
+
+  @Test
+  fun testRadicalSimplifier_perfectSquare() {
+    val result = EquationSolvers.simplifyRadical(144, 2)
+    assertTrue(result.finalAnswer.contains("12"))
+  }
+
+  @Test
+  fun testRadicalSimplifier_cubeRoot() {
+    val result = EquationSolvers.simplifyRadical(54, 3)
+    assertEquals("3∛2", result.finalAnswer)
+  }
+}
+
+class ScientificEvaluatorTest {
+  private val evaluator = com.example.math.ScientificEvaluator(isDegreeMode = true)
+
+  @Test
+  fun testBasicArithmetic() {
+    assertEquals(7.0, evaluator.evaluate("3+4").getOrThrow(), 1e-9)
+    assertEquals(6.0, evaluator.evaluate("2*3").getOrThrow(), 1e-9)
+    assertEquals(2.5, evaluator.evaluate("5/2").getOrThrow(), 1e-9)
+  }
+
+  @Test
+  fun testDivisionByZero() {
+    val result = evaluator.evaluate("1/0")
+    assertTrue(result.isFailure)
+  }
+
+  @Test
+  fun testNegativeSqrt() {
+    val result = evaluator.evaluate("sqrt(-4)")
+    assertTrue(result.isFailure)
+  }
+
+  @Test
+  fun testLogOfZero() {
+    val result = evaluator.evaluate("log(0)")
+    assertTrue(result.isFailure)
+  }
+
+  @Test
+  fun testLnOfNegative() {
+    val result = evaluator.evaluate("ln(-1)")
+    assertTrue(result.isFailure)
+  }
+
+  @Test
+  fun testUnrecognizedCharacter() {
+    val result = evaluator.evaluate("2&3")
+    assertTrue(result.isFailure)
+  }
+
+  @Test
+  fun testEmptyExpression() {
+    val result = evaluator.evaluate("")
+    assertTrue(result.isFailure)
+  }
+
+  @Test
+  fun testFactorial() {
+    assertEquals(120.0, evaluator.evaluate("5!").getOrThrow(), 1e-9)
+  }
+
+  @Test
+  fun testSinDegreeMode() {
+    assertEquals(1.0, evaluator.evaluate("sin(90)").getOrThrow(), 1e-9)
+  }
+
+  @Test
+  fun testImplicitMultiplication() {
+    assertEquals(6.0, evaluator.evaluate("2(3)").getOrThrow(), 1e-9)
+  }
+
+  @Test
+  fun testPiConstant() {
+    assertEquals(Math.PI, evaluator.evaluate("PI").getOrThrow(), 1e-9)
+  }
+
+  @Test
+  fun testExponentiation() {
+    assertEquals(8.0, evaluator.evaluate("2^3").getOrThrow(), 1e-9)
+  }
+
+  @Test
+  fun testUnaryMinus() {
+    assertEquals(-5.0, evaluator.evaluate("-5").getOrThrow(), 1e-9)
+  }
+
+  @Test
+  fun testFormatResult_integer() {
+    assertEquals("42", com.example.math.ScientificEvaluator.formatResult(42.0))
+  }
+
+  @Test
+  fun testFormatResult_infinity() {
+    assertEquals("∞", com.example.math.ScientificEvaluator.formatResult(Double.POSITIVE_INFINITY))
   }
 }
 

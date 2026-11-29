@@ -1,35 +1,33 @@
 # MathVerse Privacy Policy
 
-**Last updated:** [DATE]
+**Last updated:** November 2026
 
-MathVerse is an offline-first mathematics and physics study app. This policy explains how the app handles data.
+MathVerse is an offline-first mathematics, physics, and chemistry study app for 10th and 12th-grade students. This policy explains how the app handles data.
 
 ## Information stored on your device
 
-MathVerse stores your bookmarks, revision notes, and calculation history locally on your device. This information is used only to provide the app's study features. It is not sent to MathVerse servers because the app does not operate a user account or cloud-sync service.
+MathVerse stores your bookmarks, revision notes, calculation history, and spaced-repetition flashcard progress locally on your device using local database storage. This information is used solely to provide the app's study features, formulas, unit converters, and interactive solvers. It is not transmitted to external servers as the app operates without a user account or cloud-sync database.
 
-You can delete this locally stored information by deleting individual notes or bookmarks, clearing app storage, or uninstalling the app.
+You can delete this locally stored information at any time by clearing app storage, deleting notes, or uninstalling the app.
 
-## Advertising
+## Advertising & Network Access
 
-MathVerse uses Google AdMob to display advertising when your device is connected to the internet. Google and its advertising partners may collect or process device and advertising information in accordance with their own policies to serve, measure, and improve ads.
+MathVerse uses Google AdMob to display banner and rewarded advertisements. **Ads are only requested and displayed when your device is connected to active internet or Wi-Fi.** When offline, the app operates entirely locally without making any network requests.
 
-Learn more about how Google uses information from sites and apps that use its services: https://policies.google.com/technologies/partner-sites
+Google and its advertising partners may collect or process device identifiers and advertising information in accordance with their own policies to serve, measure, and improve ads.
 
-MathVerse does not sell your personal notes or bookmarks.
+Learn more about how Google uses information from sites and apps that use its services: [Google Privacy & Terms](https://policies.google.com/technologies/partner-sites)
 
-## Children
+MathVerse does not sell, trade, or share your personal study notes or bookmarks.
 
-MathVerse is designed for students. Before publishing, the developer will configure the Play Console target audience and advertising settings to match the intended age group. If the app is directed to children, advertising will be configured to comply with applicable Google Play and AdMob requirements.
+## Children & Students
+
+MathVerse is designed for high school students. Advertising is configured to comply with applicable Google Play and AdMob family and child-directed guidelines where required.
 
 ## Changes to this policy
 
-This policy may be updated when the app's features, data practices, or advertising configuration change. The latest version will be available at [PUBLIC_PRIVACY_POLICY_URL].
+This policy may be updated from time to time to reflect new educational features or advertising configurations. The latest version is always available at our privacy policy hosting page: https://chickoo22.github.io/Math-formulas/
 
 ## Contact
 
-For privacy questions, contact [SUPPORT_EMAIL].
-
----
-
-**Publishing note:** Replace every bracketed placeholder, publish this text at a public HTTPS URL, and link that URL both in the Play Store listing and from the in-app Privacy Policy item before release. This draft is product copy, not legal advice.
+For any privacy questions or concerns, please contact the developer at: varunagoyal98@gmail.com

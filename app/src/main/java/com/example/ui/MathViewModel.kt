@@ -1,13 +1,16 @@
 package com.example.ui
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.local.AppDatabase
 import com.example.data.local.CalcHistoryEntity
 import com.example.data.local.ExamNoteEntity
+import com.example.data.repository.BookmarkRepository
+import com.example.data.repository.CalcHistoryRepository
 import com.example.data.repository.FormulaWithBookmark
-import com.example.data.repository.MathRepository
+import com.example.data.repository.NotesRepository
 import com.example.ui.theme.ThemeMode
 import com.example.util.NetworkConnectivityObserver
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,8 +22,11 @@ import kotlinx.coroutines.launch
 
 class MathViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repository: MathRepository
+    private val bookmarkRepo: BookmarkRepository
+    private val notesRepo: NotesRepository
+    private val calcHistoryRepo: CalcHistoryRepository
     private val networkObserver = NetworkConnectivityObserver(application)
+    private val prefs = application.getSharedPreferences("mathverse_prefs", Context.MODE_PRIVATE)
 
     val isOnline: StateFlow<Boolean> = networkObserver.isConnected.stateIn(
         scope = viewModelScope,
@@ -32,80 +38,84 @@ class MathViewModel(application: Application) : AndroidViewModel(application) {
     val notes: StateFlow<List<ExamNoteEntity>>
     val calcHistory: StateFlow<List<CalcHistoryEntity>>
 
-    private val _themeMode = MutableStateFlow(ThemeMode.LIGHT)
+    private val _themeMode = MutableStateFlow(
+        ThemeMode.entries.getOrElse(prefs.getInt("theme_mode", ThemeMode.SYSTEM.ordinal)) { ThemeMode.SYSTEM }
+    )
     val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
+
+    fun setThemeMode(mode: ThemeMode) {
+        _themeMode.value = mode
+        prefs.edit().putInt("theme_mode", mode.ordinal).apply()
+    }
 
     init {
         val database = AppDatabase.getDatabase(application)
-        repository = MathRepository(
-            examNoteDao = database.examNoteDao(),
-            bookmarkDao = database.bookmarkDao(),
-            calcHistoryDao = database.calcHistoryDao()
-        )
+        bookmarkRepo = BookmarkRepository(database.bookmarkDao())
+        notesRepo = NotesRepository(database.examNoteDao())
+        calcHistoryRepo = CalcHistoryRepository(database.calcHistoryDao())
 
-        formulas = repository.formulasWithBookmarks.stateIn(
+        formulas = bookmarkRepo.formulasWithBookmarks.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 
-        notes = repository.allNotes.stateIn(
+        notes = notesRepo.allNotes.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 
-        calcHistory = repository.calcHistory.stateIn(
+        calcHistory = calcHistoryRepo.history.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 
         viewModelScope.launch {
-            repository.seedInitialNotesIfEmpty()
+            notesRepo.seedInitialNotesIfEmpty()
         }
     }
 
-
     fun toggleBookmark(formulaId: String) {
         viewModelScope.launch {
-            repository.toggleBookmark(formulaId)
+            bookmarkRepo.toggleBookmark(formulaId)
         }
     }
 
     fun addNote(note: ExamNoteEntity) {
         viewModelScope.launch {
-            repository.addNote(note)
+            notesRepo.addNote(note)
         }
     }
 
     fun updateNote(note: ExamNoteEntity) {
         viewModelScope.launch {
-            repository.updateNote(note)
+            notesRepo.updateNote(note)
         }
     }
 
     fun togglePinNote(id: Long) {
         viewModelScope.launch {
-            repository.togglePinNote(id)
+            notesRepo.togglePinNote(id)
         }
     }
 
     fun deleteNote(id: Long) {
         viewModelScope.launch {
-            repository.deleteNote(id)
+            notesRepo.deleteNote(id)
         }
     }
 
     fun saveCalcHistory(expression: String, result: String) {
         viewModelScope.launch {
-            repository.addCalcHistory(expression, result)
+            calcHistoryRepo.addEntry(expression, result)
         }
     }
 
     fun clearCalcHistory() {
         viewModelScope.launch {
-            repository.clearCalcHistory()
+            calcHistoryRepo.clearAll()
         }
     }
 }

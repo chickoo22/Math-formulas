@@ -27,6 +27,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.UnitCategory
+import com.example.ui.components.solverTextFieldColors
 import com.example.data.repository.UnitConverterData
 import java.util.Locale
 
@@ -77,14 +78,7 @@ fun UnitConverterScreen(
         }
     }
 
-    val tfColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = MaterialTheme.colorScheme.outline
-    )
+    val tfColors = solverTextFieldColors()
 
     LazyColumn(
         modifier = modifier
@@ -217,7 +211,7 @@ fun UnitConverterScreen(
                                 .testTag("converter_input_value"),
                             colors = tfColors,
                             keyboardOptions = KeyboardOptions(
-                                keyboardType = if (selectedCategory == UnitCategory.NUMBER_BASE) KeyboardType.Ascii else KeyboardType.Number
+                                keyboardType = if (selectedCategory == UnitCategory.NUMBER_BASE) KeyboardType.Ascii else KeyboardType.Decimal
                             ),
                             singleLine = true,
                             shape = RoundedCornerShape(10.dp)

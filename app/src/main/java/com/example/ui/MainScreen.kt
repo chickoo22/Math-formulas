@@ -19,6 +19,8 @@ import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -81,7 +83,7 @@ fun shareApp(context: Context) {
 
 fun sendFeedback(context: Context) {
     val intent = Intent(Intent.ACTION_SENDTO).apply {
-        data = Uri.parse("mailto:support@mathverse.app")
+        data = Uri.parse("mailto:varunagoyal98@gmail.com")
         putExtra(Intent.EXTRA_SUBJECT, "MathVerse Student Feedback")
     }
     try {
@@ -114,7 +116,12 @@ fun MainScreen(
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
-    var currentDestination by remember { mutableStateOf(NavDestination.HOME) }
+    var currentDestination by rememberSaveable(
+        stateSaver = Saver<NavDestination, String>(
+            save = { it.name },
+            restore = { NavDestination.valueOf(it) }
+        )
+    ) { mutableStateOf(NavDestination.HOME) }
     var showHelpDialog by remember { mutableStateOf(false) }
     var showRateDialog by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
@@ -125,9 +132,12 @@ fun MainScreen(
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    // Handle Android system back press to close drawer if open
     BackHandler(enabled = drawerState.isOpen) {
         scope.launch { drawerState.close() }
+    }
+
+    BackHandler(enabled = !drawerState.isOpen && currentDestination != NavDestination.HOME) {
+        currentDestination = NavDestination.HOME
     }
 
     ModalNavigationDrawer(
@@ -290,7 +300,58 @@ fun MainScreen(
                     )
 
                     Text(
-                        text = "PREFERENCES & SUPPORT",
+                        text = "APPEARANCE",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        letterSpacing = 0.8.sp,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        ThemeMode.entries.forEach { mode ->
+                            val isSelected = themeMode == mode
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { viewModel.setThemeMode(mode) },
+                                label = {
+                                    Text(
+                                        text = when (mode) {
+                                            ThemeMode.LIGHT -> "Light"
+                                            ThemeMode.DARK -> "Dark"
+                                            ThemeMode.SYSTEM -> "Auto"
+                                        },
+                                        fontSize = 11.5.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = when (mode) {
+                                            ThemeMode.LIGHT -> Icons.Default.LightMode
+                                            ThemeMode.DARK -> Icons.Default.DarkMode
+                                            ThemeMode.SYSTEM -> Icons.Default.SettingsBrightness
+                                        },
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                },
+                                shape = RoundedCornerShape(8.dp)
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        thickness = 0.5.dp,
+                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                    )
+
+                    Text(
+                        text = "SUPPORT",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -696,6 +757,16 @@ fun MainScreen(
                 }
             }
         ) { innerPadding ->
+            if (formulas.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            } else {
             Crossfade(
                 targetState = currentDestination,
                 modifier = Modifier
@@ -712,7 +783,9 @@ fun MainScreen(
                             onOpenLibrary = { currentDestination = NavDestination.LIBRARY },
                             onOpenQuiz = { currentDestination = NavDestination.QUIZ },
                             onOpenSolve = { currentDestination = NavDestination.SOLVE },
-                            onOpenTools = { currentDestination = NavDestination.TOOLS }
+                            onOpenTools = { currentDestination = NavDestination.TOOLS },
+                            onOpenSaved = { currentDestination = NavDestination.LIBRARY },
+                            onOpenNotes = { currentDestination = NavDestination.NOTES }
                         )
                     }
                     NavDestination.LIBRARY -> {
@@ -746,6 +819,7 @@ fun MainScreen(
                         )
                     }
                 }
+            }
             }
         }
     }

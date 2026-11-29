@@ -1,5 +1,6 @@
 package com.example.math
 
+import java.util.Locale
 import kotlin.math.*
 
 class ScientificEvaluator(private val isDegreeMode: Boolean = true) {
@@ -125,7 +126,7 @@ class ScientificEvaluator(private val isDegreeMode: Boolean = true) {
                     continue
                 }
                 else -> {
-                    i++ // Ignore unrecognized character
+                    throw IllegalArgumentException("Unrecognized character: '$c'")
                 }
             }
         }
@@ -198,9 +199,11 @@ class ScientificEvaluator(private val isDegreeMode: Boolean = true) {
                 TokenType.NUMBER -> evalStack.addFirst(token.value.toDouble())
                 TokenType.OPERATOR -> {
                     if (token.value == "!") {
+                        if (evalStack.isEmpty()) throw IllegalArgumentException("Missing operand for '!'")
                         val a = evalStack.removeFirst()
                         evalStack.addFirst(factorial(a))
                     } else {
+                        if (evalStack.size < 2) throw IllegalArgumentException("Missing operand for '${token.value}'")
                         val b = evalStack.removeFirst()
                         val a = evalStack.removeFirst()
                         val res = when (token.value) {
@@ -219,6 +222,7 @@ class ScientificEvaluator(private val isDegreeMode: Boolean = true) {
                     }
                 }
                 TokenType.FUNCTION -> {
+                    if (evalStack.isEmpty()) throw IllegalArgumentException("Missing argument for '${token.value}'")
                     val a = evalStack.removeFirst()
                     val res = when (token.value) {
                         "sin" -> sin(if (isDegreeMode) Math.toRadians(a) else a)
@@ -288,10 +292,10 @@ class ScientificEvaluator(private val isDegreeMode: Boolean = true) {
             }
             // Scientific notation for very large/small numbers
             if (abs(value) >= 1e10 || (abs(value) > 0 && abs(value) < 1e-4)) {
-                return String.format("%.6e", value).replace("e+0", "e").replace("e+", "e")
+                return String.format(Locale.US, "%.6e", value).replace("e+0", "e").replace("e+", "e")
             }
             // Normal decimal formatting trimming trailing zeros
-            val str = String.format("%.8f", value)
+            val str = String.format(Locale.US, "%.8f", value)
             return str.trimEnd('0').trimEnd('.')
         }
     }

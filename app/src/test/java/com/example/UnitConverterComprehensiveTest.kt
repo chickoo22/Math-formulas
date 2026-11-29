@@ -22,7 +22,7 @@ class UnitConverterComprehensiveTest {
     @Test
     fun testAllCategoriesPresentWithUnits() {
         val categories = UnitCategory.entries
-        assertEquals("Should have exactly 9 conversion categories", 9, categories.size)
+        assertEquals("Should have exactly 12 conversion categories", 12, categories.size)
         for (cat in categories) {
             val units = UnitConverterData.CATEGORY_UNITS[cat]
             assertNotNull("Category ${cat.displayName} must be mapped in CATEGORY_UNITS", units)

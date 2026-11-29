@@ -62,10 +62,11 @@ fun MathFormulaCard(
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
+        // Reduced inner padding from 16.dp to 12.dp to eliminate excess whitespace and improve UI compactness
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(12.dp)
         ) {
             // Header: Category tag, Education Level, High-Yield badge, Action Buttons (Copy, Share, Bookmark)
             Row(
@@ -96,55 +97,7 @@ fun MathFormulaCard(
                         )
                     }
 
-                    // Subject & Grade Badge
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = if (formula.subject == Subject.PHYSICS) {
-                            MaterialTheme.colorScheme.tertiaryContainer
-                        } else {
-                            when (formula.educationLevel) {
-                                EducationLevel.CLASS_10 -> MaterialTheme.colorScheme.secondaryContainer
-                                EducationLevel.CLASS_12 -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-                                EducationLevel.ADVANCED -> MaterialTheme.colorScheme.tertiaryContainer
-                                else -> MaterialTheme.colorScheme.surfaceVariant
-                            }
-                        }
-                    ) {
-                        Text(
-                            text = if (formula.subject == Subject.PHYSICS) "⚡ PHY 12" else formula.educationLevel.shortBadge,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (formula.subject == Subject.PHYSICS) {
-                                MaterialTheme.colorScheme.onTertiaryContainer
-                            } else {
-                                when (formula.educationLevel) {
-                                    EducationLevel.CLASS_10 -> MaterialTheme.colorScheme.onSecondaryContainer
-                                    EducationLevel.CLASS_12 -> MaterialTheme.colorScheme.onPrimaryContainer
-                                    EducationLevel.ADVANCED -> MaterialTheme.colorScheme.onTertiaryContainer
-                                    else -> MaterialTheme.colorScheme.onSurface
-                                }
-                            },
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 3.dp),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 9.sp
-                        )
-                    }
-
-                    if (formula.isHighYield) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = MaterialTheme.colorScheme.tertiaryContainer
-                        ) {
-                            Text(
-                                text = "HIGH YIELD",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 3.dp),
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 9.sp
-                            )
-                        }
-                    }
-
+                    // Grade badges and High-Yield badges removed per user request for a cleaner, simpler card UI
                     Text(
                         text = "• ${formula.subcategory}",
                         style = MaterialTheme.typography.bodySmall,
@@ -214,7 +167,7 @@ fun MathFormulaCard(
                         )
                     }
 
-                    // Bookmark Toggle Button
+                    // Saved / Bookmark Toggle Button (unified terminology to "Saved" to avoid user confusion)
                     IconButton(
                         onClick = onToggleBookmark,
                         modifier = Modifier
@@ -223,7 +176,8 @@ fun MathFormulaCard(
                     ) {
                         Icon(
                             imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                            contentDescription = if (isBookmarked) "Remove bookmark" else "Bookmark formula",
+                            // Unified accessibility description to use "saved" instead of "bookmark"
+                            contentDescription = if (isBookmarked) "Remove from saved" else "Save formula",
                             tint = if (isBookmarked) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )

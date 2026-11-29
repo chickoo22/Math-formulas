@@ -13,7 +13,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.MainScreen
 import com.example.ui.MathViewModel
 import com.example.ui.theme.MyApplicationTheme
-import com.google.android.gms.ads.MobileAds
 
 class MainActivity : ComponentActivity() {
 
@@ -23,9 +22,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Initialize Google Mobile Ads SDK for banner monetization
+        // Initialize Google Mobile Ads SDK (must be called on the main thread per AdMob docs)
         try {
-            MobileAds.initialize(this) {}
+            com.google.android.gms.ads.MobileAds.initialize(this) {}
         } catch (_: Exception) {}
 
         setContent {

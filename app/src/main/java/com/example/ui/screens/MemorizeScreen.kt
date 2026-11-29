@@ -18,6 +18,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,7 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.Formula
-import com.example.data.model.MathCategory
+import com.example.data.model.TopicTag
 import com.example.data.repository.FormulaWithBookmark
 import com.example.util.QuizAdController
 import com.example.util.findActivity
@@ -42,39 +44,48 @@ fun MemorizeScreen(
     onToggleBookmark: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var selectedCategory by remember { mutableStateOf(MathCategory.ALL) }
-    var currentIndex by remember { mutableIntStateOf(0) }
-    var isFlipped by remember { mutableStateOf(false) }
-    var sessionFinished by remember { mutableStateOf(false) }
-    var isBonusRound by remember { mutableStateOf(false) }
-    val masteredIds = remember { mutableStateListOf<String>() }
+    var selectedCategory by rememberSaveable(
+        stateSaver = androidx.compose.runtime.saveable.Saver(
+            save = { it.name },
+            restore = { TopicTag.valueOf(it) }
+        )
+    ) { mutableStateOf(TopicTag.ALL) }
+    var currentIndex by rememberSaveable { mutableIntStateOf(0) }
+    var isFlipped by rememberSaveable { mutableStateOf(false) }
+    var sessionFinished by rememberSaveable { mutableStateOf(false) }
+    var isBonusRound by rememberSaveable { mutableStateOf(false) }
+    val masteredIds = rememberSaveable(
+        saver = listSaver(
+            save = { it.toList() },
+            restore = { mutableStateListOf<String>().apply { addAll(it) } }
+        )
+    ) { mutableStateListOf<String>() }
     val context = LocalContext.current
     val quizAds = remember(context.findActivity()) { context.findActivity()?.let(::QuizAdController) }
 
     val filteredList = remember(formulasWithBookmarks, selectedCategory) {
-        val list = if (selectedCategory == MathCategory.ALL) {
+        val list = if (selectedCategory == TopicTag.ALL) {
             formulasWithBookmarks
         } else {
             formulasWithBookmarks.filter { it.formula.category == selectedCategory }
         }
         if (list.isEmpty()) formulasWithBookmarks else list
     }
-    val activeList = remember(filteredList, isBonusRound) {
-        if (isBonusRound) filteredList.shuffled().take(5) else filteredList
-    }
+    val deck = remember { mutableStateListOf<FormulaWithBookmark>() }
 
     LaunchedEffect(quizAds) {
         quizAds?.preload()
     }
 
-    // Reset index when filter changes
     LaunchedEffect(selectedCategory, isBonusRound) {
+        deck.clear()
+        deck.addAll(if (isBonusRound) filteredList.shuffled().take(5) else filteredList)
         currentIndex = 0
         isFlipped = false
         sessionFinished = false
     }
 
-    val currentItem = activeList.getOrNull(currentIndex) ?: activeList.firstOrNull()
+    val currentItem = deck.getOrNull(currentIndex) ?: deck.firstOrNull()
 
     Column(
         modifier = modifier
@@ -117,7 +128,7 @@ fun MemorizeScreen(
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
             ) {
                 Text(
-                    text = "${masteredIds.size}/${activeList.size} Mastered",
+                    text = "${masteredIds.size}/${deck.size} Mastered",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     fontWeight = FontWeight.Bold,
@@ -127,8 +138,8 @@ fun MemorizeScreen(
         }
 
         // Progress bar
-        val progress = if (activeList.isNotEmpty()) {
-            (currentIndex + 1).toFloat() / activeList.size.toFloat()
+        val progress = if (deck.isNotEmpty()) {
+            (currentIndex + 1).toFloat() / deck.size.toFloat()
         } else 0f
         LinearProgressIndicator(
             progress = { progress },
@@ -147,7 +158,7 @@ fun MemorizeScreen(
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            MathCategory.entries.forEach { cat ->
+            TopicTag.entries.forEach { cat ->
                 val isSelected = cat == selectedCategory
                 FilterChip(
                     selected = isSelected,
@@ -174,7 +185,7 @@ fun MemorizeScreen(
         if (sessionFinished) {
             QuizCompleteCard(
                 masteredCount = masteredIds.size,
-                totalCards = activeList.size,
+                totalCards = deck.size,
                 isBonusRound = isBonusRound,
                 onWatchRewarded = {
                     quizAds?.showRewarded(
@@ -357,13 +368,15 @@ fun MemorizeScreen(
                                     color = MaterialTheme.colorScheme.primary
                                 )
 
+                                // Saved / Bookmark toggle button with unified terminology ("saved")
                                 IconButton(
                                     onClick = { onToggleBookmark(formula.id) },
                                     modifier = Modifier.size(36.dp)
                                 ) {
                                     Icon(
                                         imageVector = if (currentItem.isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                                        contentDescription = "Bookmark",
+                                        // Unified content description to "Save formula" / "Remove from saved"
+                                        contentDescription = if (currentItem.isBookmarked) "Remove from saved" else "Save formula",
                                         tint = if (currentItem.isBookmarked) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
@@ -455,50 +468,70 @@ fun MemorizeScreen(
                 }
             }
 
-            // Self-Assessment Buttons (Active Recall scoring)
+            // Spaced Repetition Self-Assessment Buttons (Again, Hard, Good, Easy)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 OutlinedButton(
                     onClick = {
                         masteredIds.remove(formula.id)
-                        if (currentIndex < activeList.size - 1) {
+                        if (currentIndex < deck.size - 1) {
                             currentIndex++
-                            isFlipped = false
                         }
+                        isFlipped = false
                     },
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error
-                    )
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Need Review", fontSize = 12.5.sp)
+                    Text("Again", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+
+                OutlinedButton(
+                    onClick = {
+                        masteredIds.remove(formula.id)
+                        if (deck.size > 1) {
+                            val card = deck.removeAt(currentIndex)
+                            val reinsertAt = minOf(currentIndex + 5, deck.size)
+                            deck.add(reinsertAt, card)
+                            if (currentIndex >= deck.size) currentIndex = deck.size - 1
+                        }
+                        isFlipped = false
+                    },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text("Hard", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                }
+
+                FilledTonalButton(
+                    onClick = {
+                        if (!masteredIds.contains(formula.id)) masteredIds.add(formula.id)
+                        if (currentIndex < deck.size - 1) {
+                            currentIndex++
+                        }
+                        isFlipped = false
+                    },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text("Good", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
 
                 Button(
                     onClick = {
-                        if (!masteredIds.contains(formula.id)) {
-                            masteredIds.add(formula.id)
-                        }
-                        if (currentIndex < activeList.size - 1) {
+                        if (!masteredIds.contains(formula.id)) masteredIds.add(formula.id)
+                        if (currentIndex < deck.size - 1) {
                             currentIndex++
-                            isFlipped = false
                         }
+                        isFlipped = false
                     },
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isMastered) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
-                        contentColor = if (isMastered) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onPrimary
-                    )
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
-                    Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (isMastered) "Mastered ✓" else "I Knew It!", fontSize = 12.5.sp)
+                    Text("Easy ✓", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -522,7 +555,7 @@ fun MemorizeScreen(
                 }
 
                 Text(
-                    text = "Card ${currentIndex + 1} of ${activeList.size}",
+                    text = "Card ${currentIndex + 1} of ${deck.size}",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -530,19 +563,19 @@ fun MemorizeScreen(
 
                 IconButton(
                     onClick = {
-                        if (currentIndex < activeList.size - 1) {
+                        if (currentIndex < deck.size - 1) {
                             currentIndex++
                             isFlipped = false
                         }
                     },
-                    enabled = currentIndex < activeList.size - 1,
+                    enabled = currentIndex < deck.size - 1,
                     modifier = Modifier.size(44.dp)
                 ) {
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Next card", tint = MaterialTheme.colorScheme.onSurface)
                 }
             }
 
-            if (currentIndex == activeList.lastIndex) {
+            if (currentIndex == deck.lastIndex) {
                 FilledTonalButton(
                     onClick = {
                         quizAds?.showCompletionInterstitial { sessionFinished = true } ?: run { sessionFinished = true }
@@ -577,9 +610,23 @@ private fun QuizCompleteCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(48.dp))
-            Text(if (isBonusRound) "Bonus review complete" else "Session complete", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("You marked $masteredCount of $totalCards cards as mastered.", textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(54.dp))
+            Text(if (isBonusRound) "🎉 Bonus Review Complete!" else "🏆 Active Recall Session Complete!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            val percentage = (masteredCount * 100) / maxOf(1, totalCards)
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "You mastered $masteredCount out of $totalCards formulas ($percentage% accuracy). Keep up the great exam prep!",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(14.dp)
+                )
+            }
             if (!isBonusRound) {
                 OutlinedButton(onClick = onWatchRewarded, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Default.PlayCircle, contentDescription = null, modifier = Modifier.size(18.dp))

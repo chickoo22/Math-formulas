@@ -1,37 +1,14 @@
 package com.example.data.repository
 
-import com.example.data.local.*
-import com.example.data.model.Formula
+import com.example.data.local.ExamNoteDao
+import com.example.data.local.ExamNoteEntity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
-class MathRepository(
-    private val examNoteDao: ExamNoteDao,
-    private val bookmarkDao: BookmarkDao,
-    private val calcHistoryDao: CalcHistoryDao
-) {
-    val formulasWithBookmarks: Flow<List<FormulaWithBookmark>> =
-        bookmarkDao.getAllBookmarkedIds().map { bookmarkedIds ->
-            val set = bookmarkedIds.toSet()
-            MathDataProvider.FORMULAS.map { formula ->
-                FormulaWithBookmark(
-                    formula = formula,
-                    isBookmarked = set.contains(formula.id)
-                )
-            }
-        }
+class NotesRepository(private val examNoteDao: ExamNoteDao) {
 
     val allNotes: Flow<List<ExamNoteEntity>> = examNoteDao.getAllNotes()
-
-    val calcHistory: Flow<List<CalcHistoryEntity>> = calcHistoryDao.getRecentHistory()
-
-    suspend fun toggleBookmark(formulaId: String) {
-        if (bookmarkDao.isBookmarked(formulaId)) {
-            bookmarkDao.deleteBookmark(formulaId)
-        } else {
-            bookmarkDao.insertBookmark(BookmarkEntity(formulaId))
-        }
-    }
 
     suspend fun addNote(note: ExamNoteEntity): Long = examNoteDao.insertNote(note)
 
@@ -41,13 +18,8 @@ class MathRepository(
 
     suspend fun deleteNote(id: Long) = examNoteDao.deleteById(id)
 
-    suspend fun addCalcHistory(expression: String, result: String) =
-        calcHistoryDao.insertHistory(CalcHistoryEntity(expression = expression, result = result))
-
-    suspend fun clearCalcHistory() = calcHistoryDao.clearAll()
-
     suspend fun seedInitialNotesIfEmpty() {
-        if (examNoteDao.getNoteCount() == 0) {
+        withContext(Dispatchers.IO) {
             val initialNotes = listOf(
                 ExamNoteEntity(
                     title = "Calculus Integration by Parts Shortcut (LIATE)",
@@ -68,7 +40,7 @@ class MathRepository(
                     isPinned = false
                 )
             )
-            initialNotes.forEach { examNoteDao.insertNote(it) }
+            examNoteDao.insertIfEmpty(initialNotes)
         }
     }
 }

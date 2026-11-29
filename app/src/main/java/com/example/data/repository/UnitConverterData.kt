@@ -19,6 +19,9 @@ object UnitConverterData {
             UnitDefinition("Kilometers", "km", 1000.0),
             UnitDefinition("Centimeters", "cm", 0.01),
             UnitDefinition("Millimeters", "mm", 0.001),
+            UnitDefinition("Angstroms", "Å", 1e-10),
+            UnitDefinition("Nanometers", "nm", 1e-9),
+            UnitDefinition("Picometers", "pm", 1e-12),
             UnitDefinition("Inches", "in", 0.0254),
             UnitDefinition("Feet", "ft", 0.3048),
             UnitDefinition("Yards", "yd", 0.9144),
@@ -76,6 +79,23 @@ object UnitConverterData {
             UnitDefinition("Days", "d", 86400.0),
             UnitDefinition("Weeks", "wk", 604800.0),
             UnitDefinition("Julian Years", "yr", 31_557_600.0)
+        ),
+        UnitCategory.ENERGY to listOf(
+            UnitDefinition("Joules", "J", 1.0),
+            UnitDefinition("Electron-volts", "eV", 1.602176634e-19),
+            UnitDefinition("Calories", "cal", 4.184),
+            UnitDefinition("Kilowatt-hours", "kWh", 3.6e6)
+        ),
+        UnitCategory.PRESSURE to listOf(
+            UnitDefinition("Pascals", "Pa", 1.0),
+            UnitDefinition("Atmospheres", "atm", 101325.0),
+            UnitDefinition("Bar", "bar", 100000.0),
+            UnitDefinition("Torr / mmHg", "Torr", 133.322)
+        ),
+        UnitCategory.MAGNETIC_FIELD to listOf(
+            UnitDefinition("Tesla", "T", 1.0),
+            UnitDefinition("Millitesla", "mT", 1e-3),
+            UnitDefinition("Gauss", "G", 1e-4)
         )
     )
 

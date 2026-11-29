@@ -10,13 +10,13 @@ Math formulas, flashcards, step-by-step solvers, notes and unit tools—offline.
 
 ## Full description
 
-MathVerse is an offline study companion for students preparing for mathematics and Class 12 physics exams.
+MathVerse is an offline study companion for students preparing for mathematics, Class 12 physics, and chemistry exams.
 
 Find the formula you need quickly, practise active recall with flashcards, work through step-by-step examples, and keep your own revision notes in one focused study space.
 
 ### Study smarter with MathVerse
 
-- Browse mathematics and Class 12 physics formulas by subject, level, topic, or search term.
+- Browse mathematics, Class 12 physics, and chemistry formulas by subject, level, topic, or search term.
 - Save important formulas for quick revision.
 - Test yourself with active-recall flashcards and a bonus review mode.
 - Explore worked examples and use interactive solvers for quadratics, linear equations, triangles, and radicals.
@@ -30,17 +30,17 @@ MathVerse is built to help students revise with less searching and fewer distrac
 ## Suggested category and tags
 
 - Category: Education
-- Tags: Mathematics, Exam preparation, Study tools, Physics, Formula reference
+- Tags: Mathematics, Exam preparation, Study tools, Physics, Chemistry, Formula reference
 
 ## Required owner-provided details
 
-- Support email: [SUPPORT_EMAIL]
-- Privacy-policy URL: [PUBLIC_PRIVACY_POLICY_URL]
-- Website: [OPTIONAL_WEBSITE_URL]
+- Support email: varunagoyal98@gmail.com
+- Privacy-policy URL: https://chickoo22.github.io/Math-formulas/
+- Website: https://chickoo22.github.io/Math-formulas/
 
 ## Screenshot captions
 
-1. **Find formulas in seconds** — Search maths and physics formulas by topic or symbol.
+1. **Find formulas in seconds** — Search maths, physics, and chemistry formulas by topic or symbol.
 2. **Test your recall** — Flip flashcards and track what you have mastered.
 3. **Solve with confidence** — Follow worked examples or use step-by-step solvers.
 4. **Keep exam notes together** — Create, pin, and search your own revision notes.

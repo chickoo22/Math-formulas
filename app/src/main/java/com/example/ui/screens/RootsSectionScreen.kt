@@ -28,10 +28,11 @@ import com.example.util.PdfGenerator
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.data.model.MathCategory
+import com.example.data.model.TopicTag
 import com.example.data.repository.FormulaWithBookmark
 import com.example.math.EquationSolvers
 import com.example.ui.components.MathFormulaCard
+import com.example.ui.components.solverTextFieldColors
 import kotlin.math.cbrt
 import kotlin.math.pow
 import kotlin.math.sqrt
@@ -114,6 +115,7 @@ fun RootsSectionScreen(
 fun RootsTableTab() {
     var searchQuery by remember { mutableStateOf("") }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     val allEntries = remember {
         (1..50).map { n ->
@@ -180,7 +182,7 @@ fun RootsTableTab() {
 
                     Button(
                         onClick = {
-                            PdfGenerator.generateRootsPdf(context)
+                            scope.launch { PdfGenerator.generateRootsPdf(context) }
                         },
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(
@@ -371,14 +373,7 @@ fun RadicalSimplifierTab() {
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("simplifier_number_input"),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
-                        ),
+                        colors = solverTextFieldColors(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         shape = RoundedCornerShape(10.dp)
@@ -469,7 +464,7 @@ fun RootsFormulasTab(
     onToggleBookmark: (String) -> Unit
 ) {
     val rootsFormulas = remember(formulasWithBookmarks) {
-        formulasWithBookmarks.filter { it.formula.category == MathCategory.ROOTS_POWERS }
+        formulasWithBookmarks.filter { it.formula.category == TopicTag.ROOTS_POWERS }
     }
 
     LazyColumn(

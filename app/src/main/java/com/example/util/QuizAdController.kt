@@ -15,6 +15,7 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 /**
  * Quiz-only monetization: an optional reward and a completion-point interstitial.
  * These are Google's test IDs. Replace them with the matching production units before release.
+ * Only preloads and shows ads when Internet / Wi-Fi is active.
  */
 object QuizAdUnits {
     val interstitial: String
@@ -27,12 +28,22 @@ class QuizAdController(private val activity: Activity) {
     private var interstitialAd: InterstitialAd? = null
     private var rewardedAd: RewardedAd? = null
 
+    private val connectivityObserver = NetworkConnectivityObserver(activity)
+
+    private val isOnline: Boolean
+        get() = connectivityObserver.checkCurrentConnectivity()
+
     fun preload() {
+        if (!isOnline) return
         loadInterstitial()
         loadRewarded()
     }
 
     fun showCompletionInterstitial(onComplete: () -> Unit) {
+        if (!isOnline) {
+            onComplete()
+            return
+        }
         val ad = interstitialAd ?: run {
             onComplete()
             return
@@ -55,6 +66,10 @@ class QuizAdController(private val activity: Activity) {
     }
 
     fun showRewarded(onReward: () -> Unit, onUnavailable: () -> Unit) {
+        if (!isOnline) {
+            onUnavailable()
+            return
+        }
         val ad = rewardedAd ?: run {
             onUnavailable()
             loadRewarded()
@@ -76,6 +91,7 @@ class QuizAdController(private val activity: Activity) {
     }
 
     private fun loadInterstitial() {
+        if (!isOnline) return
         InterstitialAd.load(
             activity,
             QuizAdUnits.interstitial,
@@ -89,6 +105,7 @@ class QuizAdController(private val activity: Activity) {
     }
 
     private fun loadRewarded() {
+        if (!isOnline) return
         RewardedAd.load(
             activity,
             QuizAdUnits.rewarded,

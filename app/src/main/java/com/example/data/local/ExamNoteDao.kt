@@ -25,4 +25,11 @@ interface ExamNoteDao {
 
     @Query("SELECT COUNT(*) FROM exam_notes")
     suspend fun getNoteCount(): Int
+
+    @Transaction
+    suspend fun insertIfEmpty(notes: List<ExamNoteEntity>) {
+        if (getNoteCount() == 0) {
+            notes.forEach { insertNote(it) }
+        }
+    }
 }

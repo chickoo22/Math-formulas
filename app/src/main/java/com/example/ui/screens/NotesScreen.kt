@@ -17,6 +17,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -26,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.local.ExamNoteEntity
+import com.example.ui.components.solverTextFieldColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,14 +59,7 @@ fun NotesScreen(
         }
     }
 
-    val tfColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = MaterialTheme.colorScheme.outline
-    )
+    val tfColors = solverTextFieldColors()
 
     Box(
         modifier = modifier.fillMaxSize().testTag("notes_screen")
@@ -357,22 +354,16 @@ fun NoteEditDialog(
     onDismiss: () -> Unit,
     onSave: (ExamNoteEntity) -> Unit
 ) {
-    var title by remember { mutableStateOf(initialNote?.title ?: "") }
-    var content by remember { mutableStateOf(initialNote?.content ?: "") }
-    var category by remember { mutableStateOf(initialNote?.category ?: "Exam Prep") }
-    var isPinned by remember { mutableStateOf(initialNote?.isPinned ?: false) }
+    var title by rememberSaveable { mutableStateOf(initialNote?.title ?: "") }
+    var savedContentText by rememberSaveable { mutableStateOf(initialNote?.content ?: "") }
+    var content by remember { mutableStateOf(TextFieldValue(savedContentText)) }
+    var category by rememberSaveable { mutableStateOf(initialNote?.category ?: "Exam Prep") }
+    var isPinned by rememberSaveable { mutableStateOf(initialNote?.isPinned ?: false) }
 
     val categories = listOf("Exam Prep", "Algebra", "Calculus", "Trigonometry", "Formulas", "General")
     val mathShortcuts = listOf("√", "∛", "π", "e", "²", "³", "ⁿ", "∫", "∑", "Δ", "θ", "±", "≠", "≤", "≥", "∞", "÷", "×", "∂", "∇")
 
-    val tfColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = MaterialTheme.colorScheme.outline
-    )
+    val tfColors = solverTextFieldColors()
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -454,7 +445,17 @@ fun NoteEditDialog(
                                     .padding(1.dp)
                             ) {
                                 TextButton(
-                                    onClick = { content += sym },
+                                    onClick = {
+                                        val sel = content.selection
+                                        val before = content.text.substring(0, sel.start)
+                                        val after = content.text.substring(sel.end)
+                                        val newText = before + sym + after
+                                        content = TextFieldValue(
+                                            text = newText,
+                                            selection = TextRange(before.length + sym.length)
+                                        )
+                                        savedContentText = newText
+                                    },
                                     contentPadding = PaddingValues(0.dp)
                                 ) {
                                     Text(
@@ -471,7 +472,7 @@ fun NoteEditDialog(
 
                 OutlinedTextField(
                     value = content,
-                    onValueChange = { content = it },
+                    onValueChange = { content = it; savedContentText = it.text },
                     label = { Text("Content / Formula / Cheat Sheet Notes", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                     minLines = 4,
                     maxLines = 8,
@@ -498,12 +499,12 @@ fun NoteEditDialog(
                     if (title.isNotBlank()) {
                         val saved = initialNote?.copy(
                             title = title.trim(),
-                            content = content.trim(),
+                            content = content.text.trim(),
                             category = category,
                             isPinned = isPinned
                         ) ?: ExamNoteEntity(
                             title = title.trim(),
-                            content = content.trim(),
+                            content = content.text.trim(),
                             category = category,
                             isPinned = isPinned
                         )

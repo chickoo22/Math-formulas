@@ -160,6 +160,9 @@ object EquationSolvers {
         if (number <= 0) {
             return SolverResult("Radical Simplifier", "Please provide a positive integer", listOf("Requires positive number"), "Undefined")
         }
+        if (number > 1_000_000_000L) {
+            return SolverResult("Radical Simplifier", "Number too large for factorization", listOf("Please use a value ≤ 1,000,000,000"), "Too large")
+        }
         if (number == 1L) {
             return SolverResult("Radical Simplifier", "1 to any power is 1", listOf("ⁿ√1 = 1"), "1")
         }
@@ -213,6 +216,54 @@ object EquationSolvers {
             summary = "Decomposed into canonical simplified radical form",
             steps = steps,
             finalAnswer = answer
+        )
+    }
+
+    fun solveArithmeticProgression(a1: Double, d: Double, n: Int): SolverResult {
+        if (n <= 0) {
+            return SolverResult("Arithmetic Progression", "n must be a positive integer", listOf("Received n = $n, which is not valid"), "Error: n must be > 0")
+        }
+        val steps = mutableListOf<String>()
+        steps.add("Arithmetic Progression (AP) with first term a₁ = ${formatNumber(a1)}, common difference d = ${formatNumber(d)}, and term index n = $n")
+        
+        val an = a1 + (n - 1) * d
+        steps.add("Formula for n-th term: aₙ = a₁ + (n - 1)d")
+        steps.add("a$n = ${formatNumber(a1)} + ($n - 1)(${formatNumber(d)}) = ${formatNumber(an)}")
+
+        val sn = (n.toDouble() / 2.0) * (2 * a1 + (n - 1) * d)
+        steps.add("Formula for sum of n terms: Sₙ = (n/2) · [2a₁ + (n - 1)d]")
+        steps.add("S$n = ($n / 2) · [2(${formatNumber(a1)}) + ($n - 1)(${formatNumber(d)})] = ${formatNumber(sn)}")
+
+        return SolverResult(
+            title = "Arithmetic Progression Solution",
+            summary = "Calculated n-th term and sum of first $n$ terms",
+            steps = steps,
+            finalAnswer = "aₙ = ${formatNumber(an)},  Sₙ = ${formatNumber(sn)}"
+        )
+    }
+
+    fun solveCoordinateDistance(x1: Double, y1: Double, x2: Double, y2: Double): SolverResult {
+        val steps = mutableListOf<String>()
+        steps.add("Points given: P₁(${formatNumber(x1)}, ${formatNumber(y1)}) and P₂(${formatNumber(x2)}, ${formatNumber(y2)})")
+
+        val dx = x2 - x1
+        val dy = y2 - y1
+        val distSq = dx * dx + dy * dy
+        val dist = sqrt(distSq)
+        steps.add("Distance formula: d = √((x₂ - x₁)² + (y₂ - y₁)₂)")
+        steps.add("d = √( (${formatNumber(x2)} - ${formatNumber(x1)})² + (${formatNumber(y2)} - ${formatNumber(y1)})² )")
+        steps.add("d = √(${formatNumber(dx)}² + ${formatNumber(dy)}²) = √(${formatNumber(distSq)}) = ${formatNumber(dist)}")
+
+        val midX = (x1 + x2) / 2.0
+        val midY = (y1 + y2) / 2.0
+        steps.add("Midpoint formula: M = [ (x₁ + x₂)/2, (y₁ + y₂)/2 ]")
+        steps.add("M = [ (${formatNumber(x1)} + ${formatNumber(x2)})/2, (${formatNumber(y1)} + ${formatNumber(y2)})/2 ] = (${formatNumber(midX)}, ${formatNumber(midY)})")
+
+        return SolverResult(
+            title = "Coordinate Geometry Solution",
+            summary = "Calculated Euclidean distance and midpoint between two points",
+            steps = steps,
+            finalAnswer = "Distance d = ${formatNumber(dist)},  Midpoint M = (${formatNumber(midX)}, ${formatNumber(midY)})"
         )
     }
 

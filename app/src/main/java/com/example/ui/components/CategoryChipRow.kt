@@ -17,14 +17,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.data.model.MathCategory
+import com.example.data.model.TopicTag
 
 @Composable
 fun CategoryChipRow(
-    selectedCategory: MathCategory,
-    onSelectCategory: (MathCategory) -> Unit,
+    selectedCategory: TopicTag,
+    onSelectCategory: (TopicTag) -> Unit,
     modifier: Modifier = Modifier,
-    categories: List<MathCategory> = MathCategory.entries
+    categories: List<TopicTag> = TopicTag.entries
 ) {
     val scrollState = rememberScrollState()
 
@@ -42,7 +42,7 @@ fun CategoryChipRow(
                 onClick = { onSelectCategory(category) },
                 label = {
                     Text(
-                        text = if (category == MathCategory.ALL && categories.any { it == MathCategory.ELECTROSTATICS }) "All Physics" else category.title,
+                        text = if (category == TopicTag.ALL && categories.any { it == TopicTag.ELECTROSTATICS }) "All Physics" else category.title,
                         fontSize = 12.5.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface

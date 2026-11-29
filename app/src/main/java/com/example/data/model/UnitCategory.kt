@@ -9,5 +9,8 @@ enum class UnitCategory(val displayName: String) {
     TEMPERATURE("Temperature"),
     NUMBER_BASE("Number Base"),
     SPEED("Speed"),
-    TIME("Time")
+    TIME("Time"),
+    ENERGY("Energy (eV, J, kWh)"),
+    PRESSURE("Pressure (atm, Pa, Torr)"),
+    MAGNETIC_FIELD("Magnetic Field (T, Gauss)")
 }
