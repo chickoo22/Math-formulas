@@ -2,11 +2,11 @@
 
 ## App name
 
-MathVerse: Formulas & Solvers
+MathVerse: Formulas & Calculator
 
 ## Short description
 
-Math formulas, flashcards, step-by-step solvers, notes and unit tools—offline.
+Math, physics & chemistry formulas, scientific calculator, flashcards, solvers & notes—offline.
 
 ## Full description
 
@@ -20,6 +20,7 @@ Find the formula you need quickly, practise active recall with flashcards, work 
 - Save important formulas for quick revision.
 - Test yourself with active-recall flashcards and a bonus review mode.
 - Explore worked examples and use interactive solvers for quadratics, linear equations, triangles, and radicals.
+- Use the full scientific calculator with trig, log, constants, and calculation history.
 - Convert common units and use square/cube-root reference tables.
 - Write, pin, search, edit, and copy your own exam notes.
 - Download formula sheets for revision.
@@ -30,7 +31,7 @@ MathVerse is built to help students revise with less searching and fewer distrac
 ## Suggested category and tags
 
 - Category: Education
-- Tags: Mathematics, Exam preparation, Study tools, Physics, Chemistry, Formula reference
+- Tags: Mathematics, Exam preparation, Study tools, Physics, Chemistry, Formula reference, Scientific calculator
 
 ## Required owner-provided details
 
@@ -44,7 +45,8 @@ MathVerse is built to help students revise with less searching and fewer distrac
 2. **Test your recall** — Flip flashcards and track what you have mastered.
 3. **Solve with confidence** — Follow worked examples or use step-by-step solvers.
 4. **Keep exam notes together** — Create, pin, and search your own revision notes.
-5. **Use practical study tools** — Convert units and check root tables offline.
+5. **Scientific calculator built in** — Trig, log, constants, degree/radian mode, and calculation history.
+6. **Use practical study tools** — Convert units and check root tables offline.
 
 ## Assets still needed
 

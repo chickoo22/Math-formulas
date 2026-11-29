@@ -43,14 +43,15 @@ enum class NavDestination(
     val title: String,
     val drawerLabel: String,
     val icon: androidx.compose.ui.graphics.vector.ImageVector,
-    val testTag: String
+    val testTag: String,
+    val inBottomNav: Boolean = true
 ) {
     HOME("Home", "Study Home", Icons.Default.Home, "nav_home"),
     LIBRARY("Library", "Formula Library", Icons.Default.Functions, "nav_library"),
     QUIZ("Quiz", "Formula Quiz", Icons.Default.Psychology, "nav_quiz"),
     SOLVE("Solve", "Worked Examples & Solvers", Icons.Default.AutoFixHigh, "nav_solve"),
-    NOTES("Notes", "Exam Revision Notes", Icons.Default.EditNote, "nav_notes"),
-    TOOLS("Tools", "Tables & Unit Converter", Icons.Default.Build, "nav_tools")
+    NOTES("Notes", "Exam Revision Notes", Icons.Default.EditNote, "nav_notes", inBottomNav = false),
+    TOOLS("Tools", "Calculator & Tools", Icons.Default.Build, "nav_tools")
 }
 
 fun openPlayStoreRating(context: Context) {
@@ -73,7 +74,7 @@ fun openPlayStoreRating(context: Context) {
 fun shareApp(context: Context) {
     val sendIntent = Intent().apply {
         action = Intent.ACTION_SEND
-        putExtra(Intent.EXTRA_TEXT, "Check out MathVerse - Complete Mathematics Formula Handbook for Students! https://play.google.com/store/apps/details?id=${context.packageName}")
+        putExtra(Intent.EXTRA_TEXT, "Check out MathVerse - Complete Math, Physics & Chemistry Formula Handbook with Calculator & Quiz for Students! https://play.google.com/store/apps/details?id=${context.packageName}")
         type = "text/plain"
     }
     val shareIntent = Intent.createChooser(sendIntent, "Share MathVerse via")
@@ -128,6 +129,7 @@ fun MainScreen(
 
     val formulas by viewModel.formulas.collectAsStateWithLifecycle()
     val notes by viewModel.notes.collectAsStateWithLifecycle()
+    val calcHistory by viewModel.calcHistory.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -249,7 +251,7 @@ fun MainScreen(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     Text(
-                        text = "STUDY SHORTCUT",
+                        text = "STUDY TOOLS",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -258,7 +260,7 @@ fun MainScreen(
                     )
 
                     // The primary sections live in the bottom bar. Keep this drawer for secondary actions.
-                    NavDestination.entries.filter { it == NavDestination.QUIZ }.forEach { destination ->
+                    NavDestination.entries.filter { !it.inBottomNav }.forEach { destination ->
                         val isSelected = currentDestination == destination
                         NavigationDrawerItem(
                             icon = {
@@ -722,7 +724,7 @@ fun MainScreen(
                         tonalElevation = 4.dp,
                         modifier = Modifier.testTag("bottom_nav_bar")
                     ) {
-                        NavDestination.entries.filter { it != NavDestination.QUIZ }.forEach { destination ->
+                        NavDestination.entries.filter { it.inBottomNav }.forEach { destination ->
                             val isSelected = currentDestination == destination
                             NavigationBarItem(
                                 selected = isSelected,
@@ -815,7 +817,10 @@ fun MainScreen(
                     NavDestination.TOOLS -> {
                         ToolsScreen(
                             formulasWithBookmarks = formulas,
-                            onToggleBookmark = { viewModel.toggleBookmark(it) }
+                            onToggleBookmark = { viewModel.toggleBookmark(it) },
+                            calcHistory = calcHistory,
+                            onSaveCalcHistory = { expr, res -> viewModel.saveCalcHistory(expr, res) },
+                            onClearCalcHistory = { viewModel.clearCalcHistory() }
                         )
                     }
                 }
@@ -929,6 +934,11 @@ fun MainScreen(
                     )
                     Text(
                         text = "• Comprehensive Library: Squares, Roots & Radicals, Algebra, Trigonometry, Calculus, Geometry, Statistics, Linear Algebra, and Complex Numbers.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "• Scientific Calculator: Full scientific calculator with trig functions, logarithms, constants (π, e), degree/radian modes, and calculation history.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )

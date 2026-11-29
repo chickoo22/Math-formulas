@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.data.local.CalcHistoryEntity
 import com.example.data.repository.FormulaWithBookmark
 
 /** Groups reference utilities so they are discoverable without crowding the main navigation. */
@@ -24,10 +25,13 @@ import com.example.data.repository.FormulaWithBookmark
 fun ToolsScreen(
     formulasWithBookmarks: List<FormulaWithBookmark>,
     onToggleBookmark: (String) -> Unit,
+    calcHistory: List<CalcHistoryEntity>,
+    onSaveCalcHistory: (expression: String, result: String) -> Unit,
+    onClearCalcHistory: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var selectedTool by rememberSaveable { mutableIntStateOf(0) }
-    val tools = listOf("Unit converter", "Roots & tables", "Constants")
+    val tools = listOf("Calculator", "Converter", "Roots", "Constants")
 
     Column(modifier = modifier.fillMaxSize()) {
         SingleChoiceSegmentedButtonRow(
@@ -51,8 +55,14 @@ fun ToolsScreen(
         }
 
         when (selectedTool) {
-            0 -> UnitConverterScreen(modifier = Modifier.weight(1f))
-            1 -> RootsSectionScreen(formulasWithBookmarks, onToggleBookmark, modifier = Modifier.weight(1f))
+            0 -> CalculatorScreen(
+                history = calcHistory,
+                onSaveHistory = onSaveCalcHistory,
+                onClearHistory = onClearCalcHistory,
+                modifier = Modifier.weight(1f)
+            )
+            1 -> UnitConverterScreen(modifier = Modifier.weight(1f))
+            2 -> RootsSectionScreen(formulasWithBookmarks, onToggleBookmark, modifier = Modifier.weight(1f))
             else -> ConstantsScreen(modifier = Modifier.weight(1f))
         }
     }

@@ -48,7 +48,7 @@ fun NotesScreen(
     var notePendingDeletion by remember { mutableStateOf<ExamNoteEntity?>(null) }
     var showCategoryPicker by remember { mutableStateOf(false) }
 
-    val categories = listOf("All", "Algebra", "Calculus", "Trigonometry", "Formulas", "Exam Prep", "General")
+    val categories = listOf("All", "Algebra", "Calculus", "Trigonometry", "Geometry", "Physics", "Chemistry", "Formulas", "Exam Prep", "General")
 
     val filteredNotes = remember(notes, searchQuery, selectedCategoryFilter) {
         notes.filter { note ->
@@ -360,7 +360,7 @@ fun NoteEditDialog(
     var category by rememberSaveable { mutableStateOf(initialNote?.category ?: "Exam Prep") }
     var isPinned by rememberSaveable { mutableStateOf(initialNote?.isPinned ?: false) }
 
-    val categories = listOf("Exam Prep", "Algebra", "Calculus", "Trigonometry", "Formulas", "General")
+    val categories = listOf("Exam Prep", "Algebra", "Calculus", "Trigonometry", "Geometry", "Physics", "Chemistry", "Formulas", "General")
     val mathShortcuts = listOf("√", "∛", "π", "e", "²", "³", "ⁿ", "∫", "∑", "Δ", "θ", "±", "≠", "≤", "≥", "∞", "÷", "×", "∂", "∇")
 
     val tfColors = solverTextFieldColors()

@@ -53,6 +53,8 @@ fun MemorizeScreen(
     var currentIndex by rememberSaveable { mutableIntStateOf(0) }
     var isFlipped by rememberSaveable { mutableStateOf(false) }
     var sessionFinished by rememberSaveable { mutableStateOf(false) }
+    var sessionStarted by rememberSaveable { mutableStateOf(false) }
+    var deckSize by rememberSaveable { mutableIntStateOf(20) }
     var isBonusRound by rememberSaveable { mutableStateOf(false) }
     val masteredIds = rememberSaveable(
         saver = listSaver(
@@ -77,9 +79,16 @@ fun MemorizeScreen(
         quizAds?.preload()
     }
 
-    LaunchedEffect(selectedCategory, isBonusRound) {
+    LaunchedEffect(selectedCategory, isBonusRound, sessionStarted, deckSize) {
         deck.clear()
-        deck.addAll(if (isBonusRound) filteredList.shuffled().take(5) else filteredList)
+        val source = if (isBonusRound) {
+            filteredList.shuffled().take(5)
+        } else if (sessionStarted && deckSize < filteredList.size) {
+            filteredList.shuffled().take(deckSize)
+        } else {
+            filteredList
+        }
+        deck.addAll(source)
         currentIndex = 0
         isFlipped = false
         sessionFinished = false
@@ -182,7 +191,67 @@ fun MemorizeScreen(
             }
         }
 
-        if (sessionFinished) {
+        if (!sessionStarted && !isBonusRound) {
+            // Deck size picker before session starts
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        "How many cards?",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        "${filteredList.size} formulas available in ${selectedCategory.title}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    val options = listOf(10, 20, 50).filter { it <= filteredList.size } +
+                        if (filteredList.size > 50) listOf(filteredList.size) else
+                            if (filteredList.size !in listOf(10, 20, 50)) listOf(filteredList.size) else emptyList()
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        options.distinct().forEach { size ->
+                            val isSelected = deckSize == size
+                            val label = if (size == filteredList.size) "All ($size)" else "$size"
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { deckSize = size },
+                                label = {
+                                    Text(
+                                        label,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                        fontSize = 13.sp
+                                    )
+                                },
+                                shape = RoundedCornerShape(8.dp)
+                            )
+                        }
+                    }
+
+                    Button(
+                        onClick = { sessionStarted = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Start Session ($deckSize cards)", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        } else if (sessionFinished) {
             QuizCompleteCard(
                 masteredCount = masteredIds.size,
                 totalCards = deck.size,
@@ -202,6 +271,7 @@ fun MemorizeScreen(
                 onStartAgain = {
                     masteredIds.clear()
                     isBonusRound = false
+                    sessionStarted = false
                     currentIndex = 0
                     sessionFinished = false
                 }
